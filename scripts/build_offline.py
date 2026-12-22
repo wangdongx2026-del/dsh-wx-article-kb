@@ -8,6 +8,7 @@ import html
 import os
 import re
 import sys
+import base64
 
 # Bundle helper: knowledge-base root is passed as argv[1], defaulting to
 # DSH_PROFILE_DIR/knowledge-base so the script also works when run by hand.
@@ -20,10 +21,35 @@ OUT_DIR = os.path.join(ROOT, "offline")
 OUT_FILE = os.path.join(OUT_DIR, "知识库.html")
 
 
+def data_uri(rel_path):
+    """把知识库内的图片转成 base64 data URI，保持离线单文件可读。"""
+    p = os.path.join(ROOT, rel_path)
+    if not os.path.exists(p):
+        return ""
+    ext = os.path.splitext(p)[1].lower()
+    mime = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png",
+            ".gif": "image/gif", ".webp": "image/webp"}.get(ext, "image/jpeg")
+    try:
+        with open(p, "rb") as f:
+            b64 = base64.b64encode(f.read()).decode("ascii")
+    except OSError:
+        return ""
+    return f"data:{mime};base64,{b64}"
+
+
 def inline(text):
     text = html.escape(text)
     text = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", text)
     text = re.sub(r"`([^`]+)`", r"<code>\1</code>", text)
+    # 图片：![说明](assets/...) -> 内嵌 base64 <img>
+    def _img(m):
+        alt, src = m.group(1), m.group(2).replace("&amp;", "&")
+        uri = data_uri(src)
+        if not uri:
+            return ""
+        return (f'<figure><img src="{uri}" alt="{html.escape(alt, quote=True)}" '
+                f'loading="lazy"><figcaption>{html.escape(alt)}</figcaption></figure>')
+    text = re.sub(r"!\[([^\]]*)\]\(([^)]+)\)", _img, text)
     text = re.sub(r"\[([^\]]+)\]\(([^)]+)\)",
                   r'<a href="\2" target="_blank" rel="noopener">\1</a>', text)
     text = re.sub(r"(https?://[^\s<]+)", r'<a href="\1" target="_blank" rel="noopener">\1</a>', text)
@@ -104,6 +130,11 @@ article li{margin:4px 0}
 article code{background:#f1f3f5;border-radius:5px;padding:1px 5px;font-size:14px}
 article a{color:#1a56db;word-break:break-all}
 article hr{border:none;border-top:1px solid #eef0f2;margin:18px 0}
+article figure{margin:16px 0;text-align:center}
+article figure img{max-width:100%;height:auto;border-radius:10px;box-shadow:0 1px 6px rgba(0,0,0,.12)}
+article figcaption{font-size:12px;color:#999;margin-top:6px}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.gallery figure{margin:0}
 .top{font-size:13px;color:#888;margin-bottom:8px}
 #to-top{position:fixed;right:22px;bottom:22px;background:#1a56db;color:#fff;border:none;
         border-radius:24px;padding:9px 15px;font-size:13px;cursor:pointer;display:none;
@@ -138,9 +169,29 @@ def main():
             title = re.sub(r"^【知识重点一页纸】\s*", "", first).strip() or f[:-3]
         m = re.search(r"发布日期[:：]\s*([^\n]+)", md)
         date = m.group(1).strip() if m else ""
+        m = re.search(r"<!--assetKey:([0-9a-fA-F]+)-->", md)
+        asset_key = m.group(1).strip() if m else ""
+        body_html = md_to_html(md)
+        # 图廊兜底：正文里没插入的配图，统一列在文末
+        if asset_key:
+            used = set(re.findall(r"!\[[^\]]*\]\((assets/[^)]+)\)", md))
+            asset_dir = os.path.join(ROOT, "assets", asset_key)
+            gallery = []
+            if os.path.isdir(asset_dir):
+                for name in sorted(os.listdir(asset_dir)):
+                    rel = f"assets/{asset_key}/{name}"
+                    if rel in used or not re.search(r"\.(jpg|jpeg|png|gif|webp)$", name, re.I):
+                        continue
+                    uri = data_uri(rel)
+                    if uri:
+                        gallery.append(f'<figure><img src="{uri}" alt="{html.escape(name)}" loading="lazy">'
+                                       f'<figcaption>{html.escape(name)}</figcaption></figure>')
+            if gallery:
+                body_html += ('<h2>原文配图</h2><div class="gallery">'
+                              + "".join(gallery) + "</div>")
         anchor = "a-" + re.sub(r"[^0-9A-Za-z\u4e00-\u9fff]+", "-", os.path.splitext(f)[0])
         articles.append({"file": f, "title": title, "date": date, "anchor": anchor,
-                         "html": md_to_html(md)})
+                         "html": body_html})
 
     nav = "\n".join(
         f'<a href="#{a["anchor"]}">{html.escape(a["title"])}'
