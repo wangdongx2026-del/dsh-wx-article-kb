@@ -1,0 +1,35 @@
+{
+  "name": "@local/dsh-wx-article-kb",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Turn WeChat Official Account article links into one-page knowledge notes in a local knowledge base via deterministic DSH tools.",
+  "license": "MIT",
+  "exports": {
+    ".": "./index.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "cordis.patch.yml",
+    "scripts/fetch_article.py",
+    "scripts/build_offline.py",
+    "locale/*.json",
+    "docs",
+    "icon.svg",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "dsh": "^0.3.0-rc.4"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/schemastery": "^3"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}
