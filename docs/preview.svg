@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="300" viewBox="0 0 640 300" fill="none">
+  <rect x="42" y="62" width="112" height="176" rx="16" stroke="#5B7FE0" stroke-width="3"/>
+  <rect x="58" y="86" width="80" height="10" rx="5" fill="#5B7FE0" opacity="0.75"/>
+  <rect x="58" y="108" width="80" height="54" rx="6" stroke="#5B7FE0" stroke-width="2.5"/>
+  <path d="M68 126h60M68 138h46M68 150h54" stroke="#5B7FE0" stroke-width="2.5" stroke-linecap="round"/>
+  <circle cx="98" cy="208" r="10" stroke="#5B7FE0" stroke-width="2.5"/>
+  <path d="M98 203v6l4 3" stroke="#5B7FE0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <path d="M174 150h44" stroke="#9AA5B1" stroke-width="3" stroke-linecap="round"/>
+  <path d="M210 141l10 9-10 9" stroke="#9AA5B1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <rect x="238" y="56" width="164" height="188" rx="12" stroke="#5B7FE0" stroke-width="3"/>
+  <rect x="256" y="78" width="72" height="12" rx="6" fill="#5B7FE0" opacity="0.85"/>
+  <rect x="256" y="106" width="128" height="6" rx="3" fill="#9AA5B1" opacity="0.8"/>
+  <rect x="256" y="122" width="128" height="6" rx="3" fill="#9AA5B1" opacity="0.8"/>
+  <rect x="256" y="138" width="104" height="6" rx="3" fill="#9AA5B1" opacity="0.8"/>
+  <rect x="256" y="162" width="128" height="6" rx="3" fill="#9AA5B1" opacity="0.8"/>
+  <rect x="256" y="178" width="112" height="6" rx="3" fill="#9AA5B1" opacity="0.8"/>
+  <rect x="256" y="202" width="128" height="26" rx="6" stroke="#38A169" stroke-width="2.5"/>
+  <path d="M270 215l6 6 12-13" stroke="#38A169" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <path d="M422 150h44" stroke="#9AA5B1" stroke-width="3" stroke-linecap="round"/>
+  <path d="M458 141l10 9-10 9" stroke="#9AA5B1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <rect x="486" y="76" width="112" height="148" rx="12" stroke="#38A169" stroke-width="3"/>
+  <path d="M500 104h84" stroke="#38A169" stroke-width="2.5" stroke-linecap="round"/>
+  <rect x="500" y="120" width="84" height="22" rx="4" stroke="#5B7FE0" stroke-width="2.5"/>
+  <rect x="500" y="150" width="84" height="22" rx="4" stroke="#5B7FE0" stroke-width="2.5"/>
+  <rect x="500" y="180" width="84" height="22" rx="4" stroke="#5B7FE0" stroke-width="2.5"/>
+</svg>
