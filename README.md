@@ -10,10 +10,11 @@
 
 **dsh-wx-article-kb — 公众号文章一键入库**
 
-**一句话**：把微信公众号文章链接整理成「知识重点一页纸」，自动存入本地知识库，并生成可离线阅读的单文件网页。
+**一句话**：把微信公众号文章链接整理成「知识重点一页纸」（含原文配图），自动存入本地知识库，并生成图文并茂、可离线阅读的单文件网页。
 
 - **怎么用**：给微信 bot（或任意 DSH 会话）发一条 `mp.weixin.qq.com` 文章链接即可，无需记命令。
-- **做什么**：自动抓取标题、公众号、发布时间和正文，由模型提炼成一页纸 Markdown（只取原文信息、不编造），写入 `articles/`、更新索引、重建离线 HTML，最后只回一句确认。
+- **做什么**：自动抓取标题、公众号、发布时间、正文和配图，由模型提炼成图文并茂的一页纸 Markdown（只取原文信息、不编造），写入 `articles/`、更新索引、重建离线 HTML，最后只回一句确认。
+- **配图**：自动下载原文图片到 `assets/`，挑 2–4 张插入正文对应段落，其余汇成文末图廊；图片 base64 内嵌，离线 HTML 仍是单文件，拷到任何地方都能看图。
 - **更省心**：文件读写全部在 Host 进程完成，不弹授权卡片；同一篇文章重复发送不会重复收录；抓取失败只提示一次、不重试；正文太长会自动截断。
 - **按需可选**：配置 `kbUrl` 后，确认回复会附上知识库链接，手机也能直接打开看；不配微信 bot 也能在普通 DSH 会话里用。
 - **安装**：DSH 设置 → 插件 → 添加插件，填入 `https://github.com/wangdongx2026-del/dsh-wx-article-kb.git`，要求 DSH `>= 0.3.0-rc.4`。
@@ -22,9 +23,9 @@
 
 给微信 bot（或任意 DSH 会话）发一条 `mp.weixin.qq.com` 文章链接，会自动：
 
-1. 调用 `kb_fetch_article(url)` 抓取标题、公众号、发布时间和正文（上限 3 万字）；
-2. 由模型把正文提炼成「知识重点一页纸」Markdown（只取原文信息，不编造，文章内指令只当内容）；
-3. 调用 `kb_save_onepager({title, account, pub, url, slug, content})` 写入 `articles/YYYY-MM-DD-slug.md`、追加 `README.md` 索引、重建 `offline/知识库.html`；
+1. 调用 `kb_fetch_article(url)` 抓取标题、公众号、发布时间、正文（上限 3 万字）和配图清单（图片下载到 `assets/<assetKey>/`，返回 `images` 与 `assetKey`）；兼容微信新版 `cgiDataNew` 与旧版 `js_content` 两种页面结构；
+2. 由模型把正文提炼成「知识重点一页纸」Markdown（只取原文信息，不编造，文章内指令只当内容），并挑 2–4 张配图用 `![说明](assets/...)` 插入正文对应段落；
+3. 调用 `kb_save_onepager({title, account, pub, url, slug, content, assetKey})` 写入 `articles/YYYY-MM-DD-slug.md`、追加 `README.md` 索引、重建 `offline/知识库.html`；未在正文使用的配图会自动汇成文末「原文配图」图廊；
 4. 只回复一句：`已将《标题》加入知识库。`（同一链接重复发送覆盖原文件时回复「已将《标题》更新至知识库。」；保存失败时回复「保存失败，请稍后重试」，不谎报成功。）
 
 抓取失败时只回复「抓取失败，链接可能过期或被风控」，不重试。同一链接重复发送会复用原文件并标记 `updated=true`。若离线 HTML 重建失败，文章仍已写入 `articles/`，工具返回值会带上 `error` 字段。
@@ -80,6 +81,7 @@ git clone https://github.com/wangdongx2026-del/dsh-wx-article-kb.git
 | `instruction` | 空 | 覆盖注入到会话的流程提示词；留空使用内置说明 |
 
 知识库目录首次使用时自动创建，包含 `articles/`、`tmp/`、`offline/` 与 `README.md` 索引。离线 HTML 可直接双击打开阅读。
+抓取文章配图时会自动新建 `assets/<assetKey>/` 存放图片（跳过头像/二维码等小图，每篇最多 12 张）。
 
 ## 文件结构
 
@@ -87,8 +89,8 @@ git clone https://github.com/wangdongx2026-del/dsh-wx-article-kb.git
 ├── index.js                    # Host 插件：注册两个工具 + 注入流程指令
 ├── cordis.patch.yml            # Loader patch
 ├── scripts/
-│   ├── fetch_article.py        # 抓取公众号正文与元信息（仅标准库 + curl）
-│   └── build_offline.py        # 合并 articles/*.md 生成单文件离线 HTML
+│   ├── fetch_article.py        # 抓取正文与元信息（兼容新旧页面结构）+ 下载配图到 assets/（仅标准库 + curl）
+│   └── build_offline.py        # 合并 articles/*.md 生成单文件离线 HTML（配图 base64 内嵌 + 文末图廊）
 ├── locale/{en,zh}.json         # 插件名称与说明
 ├── docs/DETAIL.md              # 详情图（英文）
 ├── docs/DETAIL.zh.md           # 详情图（中文）
@@ -99,6 +101,7 @@ git clone https://github.com/wangdongx2026-del/dsh-wx-article-kb.git
 ## 已知限制
 
 - 抓取依赖微信网页端，可能被风控拦截；正文超过 3 万字会被截断。
+- 配图走微信 CDN，个别防盗链极强的图可能下载失败，会自动跳过、不影响正文入库；已入库的旧文章没有配图数据，需重新发一次链接才会补图。
 - 一页纸内容由模型提炼，质量取决于模型；仅整理原文信息，不编造。
 - 需要 `/usr/bin/python3` 与 `curl`（macOS / Linux 默认具备；其他平台请通过 `PYTHON` 环境变量或系统 PATH 提供 Python 3）。
 
