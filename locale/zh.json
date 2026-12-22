@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "公众号文章知识库",
+    "description": "给已绑定的微信 bot（需先安装 dsh-wechat 并向 bot 发一条消息完成绑定）或任意 DSH 会话发一条 mp.weixin.qq.com 文章链接，自动抓取正文、整理为知识重点一页纸并存入本地知识库，只回一句确认。文件读写都在 Host 进程完成，不弹授权卡片；抓取与离线 HTML 脚本随插件自带。抓取可能受微信风控拦截，失败只回复一句提示不重试；关闭插件后不再注入流程指令与两个工具。可在插件配置中指定 kbDir 与自定义 instruction。",
+    "detail": "docs/DETAIL.zh.md"
+  }
+}
