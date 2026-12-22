@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "WeChat article knowledge base",
+    "description": "Send an mp.weixin.qq.com article link to a bound WeChat bot (install dsh-wechat first and send the bot one message to bind) or any DSH session: it fetches the article, writes a one-page knowledge note into the local knowledge base, and replies with one confirmation line. All file I/O runs in the Host process with no approval cards; fetch and offline HTML scripts ship with the plugin. Fetching may be blocked by WeChat anti-bot checks; failures reply once without retry. Disabling the plugin removes both tools and the injected workflow instructions. Configure kbDir and instruction in plugin settings.",
+    "detail": "docs/DETAIL.md"
+  }
+}
